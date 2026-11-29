@@ -3,6 +3,7 @@ package app.v1b3harshal.patches.vpngate.premium
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.bytecodePatch
 import app.v1b3harshal.patches.vpngate.shared.Constants.COMPATIBILITY_VPN_GATE
+import app.v1b3harshal.patches.vpngate.shared.Constants.PLAY_CERT_SHA256
 
 /**
  * Enables VPN Gate premium and removes ads.
@@ -72,7 +73,7 @@ val enablePremiumPatch = bytecodePatch(
         PackageSignatureFingerprint.method.addInstructions(
             0,
             """
-                const-string v0, "777EAC47EE6356F1E13EB1D4E57BFD982E14C7442E77515D2AA43244DCBD0638"
+                const-string v0, "$PLAY_CERT_SHA256"
                 return-object v0
             """,
         )
