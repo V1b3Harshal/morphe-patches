@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+Fix the bundle format for Morphe Manager 2.8+: every release now ships `classes.dex` alongside the class files, so the source loads its patch and app list instead of failing with "missing dex entries". No patch behaviour change.
+
 ## 1.0.2
 
 Fix bundle metadata: proper bundle name/author (no more "unnamed"), real patcher version (2.6.0) and Java 11 class target so the official Morphe app lists it correctly.
