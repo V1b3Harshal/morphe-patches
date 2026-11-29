@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+Rebuild with the portable toolchain (Morphe 2.4.0). No patch behaviour change.
+
 ## 1.0.0
 
 ### ✨ New Features
