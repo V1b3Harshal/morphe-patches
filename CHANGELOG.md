@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+Fix bundle metadata: proper bundle name/author (no more "unnamed"), real patcher version (2.6.0) and Java 11 class target so the official Morphe app lists it correctly.
+
 ## 1.0.1
 
 Rebuild with the portable toolchain (Morphe 2.4.0). No patch behaviour change.
