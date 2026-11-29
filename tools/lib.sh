@@ -7,6 +7,8 @@ TOOLS_DIR="$ROOT/.tools"
 MORPHE_JAR="$TOOLS_DIR/morphe-desktop.jar"
 KOTLINC="$TOOLS_DIR/kotlinc/bin/kotlinc"
 KOTLIN_VERSION="${KOTLIN_VERSION:-2.4.21}"
+R8_JAR="$TOOLS_DIR/r8.jar"
+R8_VERSION="${R8_VERSION:-9.5.34}"
 DIST_DIR="$ROOT/dist"
 BUILD_DIR="$TOOLS_DIR/build"
 MANIFEST="$BUILD_DIR/MANIFEST.MF"
@@ -53,11 +55,36 @@ ensure_toolchain() {
         unzip -q "$TOOLS_DIR/kotlin.zip" -d "$TOOLS_DIR"
         rm -f "$TOOLS_DIR/kotlin.zip"
     fi
+
+    if [ ! -f "$R8_JAR" ]; then
+        echo "Downloading R8/D8 $R8_VERSION (first run only)..."
+        curl -fL --retry 3 -o "$R8_JAR.part" \
+            "https://dl.google.com/dl/android/maven2/com/android/tools/r8/$R8_VERSION/r8-$R8_VERSION.jar"
+        mv "$R8_JAR.part" "$R8_JAR"
+    fi
+}
+
+# Morphe Manager 2.8+ loads patches from classes.dex, so the bundle must be
+# dexed. The desktop CLI still accepts jars, but the manager rejects bundles
+# without dex entries.
+dex_classes() {
+    local out="$1"
+    shift
+    rm -rf "$out"
+    mkdir -p "$out"
+    java -cp "$R8_JAR" com.android.tools.r8.D8 \
+        --release --min-api 26 --output "$out" "$@"
 }
 
 patcher_version() {
-    unzip -p "$MORPHE_JAR" META-INF/MANIFEST.MF 2>/dev/null \
-        | sed -n 's/^Implementation-Version: *//p' | tr -d '\r' | head -1
+    local version
+    version="$(unzip -p "$MORPHE_JAR" app/morphe/patcher/version.properties 2>/dev/null \
+        | sed -n 's/^version=//p' | tr -d '\r' | head -1)"
+    if [ -z "$version" ]; then
+        version="$(unzip -p "$MORPHE_JAR" META-INF/MANIFEST.MF 2>/dev/null \
+            | sed -n 's/^Implementation-Version: *//p' | tr -d '\r' | head -1)"
+    fi
+    printf '%s' "$version"
 }
 
 repo_slug() {
