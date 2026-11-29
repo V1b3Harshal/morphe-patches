@@ -1,0 +1,40 @@
+{
+  "NOTE": "Do NOT manually edit this file. It is updated when a release is cut.",
+  "version": "1.0.0",
+  "patches": [
+    {
+      "name": "Enable premium",
+      "description": "Enables premium: removes all ads and unlocks unlimited VPN session time (free sessions are capped at 30 to 60 minutes). VPN Gate 20261111 and 20261202.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.giamping.sevpn",
+          "name": "VPN Gate",
+          "description": null,
+          "apkFileType": "XAPK",
+          "appIconColor": "#2196F3",
+          "signatures": null,
+          "formFactor": null,
+          "targets": [
+            {
+              "version": "20261111",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            },
+            {
+              "version": "20261202",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    }
+  ]
+}
