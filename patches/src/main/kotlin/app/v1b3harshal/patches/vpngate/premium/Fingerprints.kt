@@ -5,21 +5,10 @@ import app.morphe.patcher.Fingerprint
 /**
  * The app's single premium gate: BaseViewModel.isZeroAds(Context).
  *
- * The "remove ads" package (Play Billing day codes, 30/90/180/365 days,
- * or a redeemed GPA order id) persists entitlement in local preferences;
- * this method returns true iff the DATA-ZEROADS preference is a non-empty
- * string. Everything premium flows through it: ad loading at startup
- * (ScreenLoadingViewModel.loadAds), banner ads on the dashboard and
- * server list, the connect-dialog interstitials, and
- * ScreenDashboardViewModel.requestStartVpn, which branches on it to set
- * the VPN session time to -1 (the unlimited sentinel; free users get
- * 1800s on GP servers / 3600s on SE servers from DATA-TIMEGP/DATA-TIMESE).
- *
- * Verified against VPN Gate 20261111 and 20261202 (com.giamping.sevpn)
- * by dex read: the method body loads the "DATA-ZEROADS" preference via
- * Utils.loadPrefs and returns its non-emptiness (20261202 additionally
- * requires a non-empty "DATA-ORDERID"); the string literal is part of
- * the fingerprint so a same-named method elsewhere cannot match.
+ * Returns true when the DATA-ZEROADS preference is set. Unlimited VPN
+ * time, the "(ads)" labels and startup ad loading all read this method,
+ * so pinning it covers every premium check. The string literal keeps the
+ * fingerprint from matching a same-named method elsewhere.
  */
 object IsZeroAdsFingerprint : Fingerprint(
     definingClass = "Lcom/giamping/sevpn/BaseViewModel;",
@@ -32,14 +21,10 @@ object IsZeroAdsFingerprint : Fingerprint(
 /**
  * The startup ad-SDK bootstrap: ScreenLoadingViewModel.initializeAdMobSdk.
  *
- * It is called unconditionally after the consent step and, on entry,
- * flips its AtomicBoolean guard, initialises Google MobileAds
- * synchronously, then initialises IronSource/Unity and only afterwards
- * calls initializeNext (which navigates to the dashboard). If the
- * Google ads service is unavailable the init never returns, leaving the
- * app stuck on "Connecting...". The patch replaces the body with a
- * direct call to initializeNext, which also skips loadAds because the
- * guard stays false.
+ * Initialises MobileAds and IronSource synchronously before navigating.
+ * If the Google ads service is unavailable the call never returns and
+ * the app stays on "Connecting...". The patch calls initializeNext
+ * directly instead.
  */
 object InitializeAdMobSdkFingerprint : Fingerprint(
     definingClass = "Lcom/giamping/sevpn/ScreenLoadingViewModel;",
@@ -50,13 +35,13 @@ object InitializeAdMobSdkFingerprint : Fingerprint(
 )
 
 /**
- * The Google UMP consent step: ScreenLoadingViewModel.requestConsentInformation.
+ * The Google UMP consent step:
+ * ScreenLoadingViewModel.requestConsentInformation.
  *
- * Called after the startup config fetch. It drives the UMP SDK, which
- * needs a working Google ads service; when that service is unavailable
- * the callback never fires and the app sits on "Connecting..." forever.
- * The patch redirects it to initializeAdMobSdk, which is itself
- * redirected to initializeNext, so startup always completes.
+ * Drives the UMP SDK after the startup config fetch. When the Google ads
+ * service is unavailable the callback never fires and the app stays on
+ * "Connecting...". The patch redirects it to initializeAdMobSdk, which is
+ * itself redirected to initializeNext.
  */
 object RequestConsentInformationFingerprint : Fingerprint(
     definingClass = "Lcom/giamping/sevpn/ScreenLoadingViewModel;",
@@ -69,21 +54,11 @@ object RequestConsentInformationFingerprint : Fingerprint(
  * The post-connect telemetry coroutine:
  * ScreenDashboardViewModel$requestStartVpn$sendConnectLog$1$1.invokeSuspend.
  *
- * After the tunnel starts, requestStartVpn sends magicnum=6 ("CONNECT")
- * with the order id and the session time. 20261202 rejects a premium
- * session with no purchase order id with "INVALID", then does three
- * things that break a patched build: it stops the VPN
- * (requestStopVpn), it calls handleAuthFailure which writes
- * DATA-INVALID=1 and clears DATA-ZEROADS, and it calls
- * finishAffinity(1000) so the activity disappears. DATA-INVALID then
- * makes every later launch take the "launched too quickly" branch and
- * close after three seconds.
- *
- * The telemetry reply has no effect on the tunnel itself (the VPN
- * service is already running), so the patch stubs this coroutine out:
- * no connect log is sent, the reply is never inspected, and the tunnel
- * stays up. Manual disconnect and startup cleanup use different code
- * paths and are unaffected.
+ * Reports the new session to the server. On 20261202 a premium session
+ * without a server-side purchase record is rejected, after which the app
+ * stops the tunnel and closes itself. The tunnel is already running when
+ * this coroutine fires, and manual disconnect uses a different path, so
+ * the patch stubs it out.
  */
 object SendConnectLogFingerprint : Fingerprint(
     definingClass = "Lcom/giamping/sevpn/ScreenDashboardViewModel\$requestStartVpn\$sendConnectLog\$1\$1;",
@@ -94,15 +69,13 @@ object SendConnectLogFingerprint : Fingerprint(
 )
 
 /**
- * The APK signature the startup config request reports: Utils.getPackageSignature.
+ * The APK signature the startup config request reports:
+ * Utils.getPackageSignature.
  *
- * It hashes the installed signing certificate and sends it to the config
- * endpoint. A build signed with a test key therefore sends the wrong hash
- * and the endpoint never returns usable config, so startup stays on
- * "Connecting..." (observed on 20261202). The patch pins the value to the
- * original Play certificate SHA-256 that the server expects. This does not
- * forge a purchase or an order id: it only tells the config server which
- * official build the client is derived from.
+ * A build signed with a test key sends the wrong certificate hash, and the
+ * config endpoint then returns nothing usable, leaving startup on
+ * "Connecting...". The patch pins the original Play certificate SHA-256
+ * that the endpoint expects.
  */
 object PackageSignatureFingerprint : Fingerprint(
     definingClass = "Lcom/giamping/sevpn/Utils;",
