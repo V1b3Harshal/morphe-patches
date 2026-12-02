@@ -75,7 +75,7 @@ val enablePremiumPatch = bytecodePatch(
         SendConnectLogFingerprint.method.addInstructions(
             0,
             """
-                sget-object v0, Lpe5;->a:Lpe5;
+                const/4 v0, 0x0
                 return-object v0
             """,
         )
