@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.5
+
+Support VPN Gate 20261212 (supersedes 1.0.4).
+
+Fixes a crash right after connecting: the connect-log stub returned Kotlin's Unit singleton by its obfuscated class name, which 20261212 renamed, causing NoSuchFieldError. The stub now returns null instead, so it no longer depends on R8 names.
+
+Verified on device: patch applies, VPN connects and stays connected. 20261111 and 20261202 still apply.
+
 ## 1.0.4
 
 Support VPN Gate 20261212.
