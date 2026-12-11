@@ -2,14 +2,14 @@
 
 ## 1.0.6
 
-Support VPN Gate 20262028 (supersedes 1.0.5).
+Support VPN Gate 20262028 (supersedes 1.0.5). Only this app version is offered: the older targets carried over from earlier releases are obsolete now that the app has updated, and older APKs are skipped as incompatible.
 
 New patches:
 
 - **Remove anti-robot prompt** — skips the "Input secure num" dialog that appeared on every connect, list reload and custom-server add.
 - **Mark used servers** — adds a ★ to servers found in the app's local connection history. The mark is rebuilt on every list load, so it stays after reloading, and it disappears with app data like the rest of the local state.
 
-Verified on device: all three patches apply, premium is active with no ads, the VPN connects and stays connected, and previously used servers show the ★ on both their IPv4 and IPv6 rows. 20261212 and 20261202 still apply.
+Verified on device: all three patches apply, premium is active with no ads, the VPN connects and stays connected, and previously used servers show the ★ on both their IPv4 and IPv6 rows.
 
 ## 1.0.5
 

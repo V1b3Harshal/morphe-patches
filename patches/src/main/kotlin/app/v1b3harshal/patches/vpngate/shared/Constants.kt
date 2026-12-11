@@ -15,9 +15,6 @@ object Constants {
      */
     val SUPPORTED_VERSIONS = listOf(
         "20262028",
-        "20261212",
-        "20261202",
-        "20261111",
     )
 
     /** Original Play signing certificate; the config server expects this hash. */

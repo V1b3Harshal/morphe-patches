@@ -4,7 +4,7 @@
   "patches": [
     {
       "name": "Enable premium",
-      "description": "Enables premium: removes all ads and unlocks unlimited VPN session time (free sessions are capped at 30 to 60 minutes). VPN Gate 20261111, 20261202, 20261212 and 20262028.",
+      "description": "Enables premium: removes all ads and unlocks unlimited VPN session time (free sessions are capped at 30 to 60 minutes). VPN Gate 20262028.",
       "default": true,
       "category": null,
       "compatiblePackages": [
@@ -13,7 +13,7 @@
           "name": "VPN Gate",
           "apkFileType": "XAPK",
           "appIconColor": "#2196F3",
-          "targets": [{"version": "20262028"},{"version": "20261212"},{"version": "20261202"},{"version": "20261111"}]
+          "targets": [{"version": "20262028"}]
         }
       ],
       "options": []
@@ -29,7 +29,7 @@
           "name": "VPN Gate",
           "apkFileType": "XAPK",
           "appIconColor": "#2196F3",
-          "targets": [{"version": "20262028"},{"version": "20261212"},{"version": "20261202"},{"version": "20261111"}]
+          "targets": [{"version": "20262028"}]
         }
       ],
       "options": []
@@ -45,7 +45,7 @@
           "name": "VPN Gate",
           "apkFileType": "XAPK",
           "appIconColor": "#2196F3",
-          "targets": [{"version": "20262028"},{"version": "20261212"},{"version": "20261202"},{"version": "20261111"}]
+          "targets": [{"version": "20262028"}]
         }
       ],
       "options": []
